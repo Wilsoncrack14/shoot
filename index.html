@@ -1,0 +1,680 @@
+�<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shoot.com | Estudio Fotográfico Premium</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/theme.css">
+    <script src="js/theme.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        'shoot-bg': 'rgb(var(--bg-color-rgb) / <alpha-value>)',
+                        'shoot-card-bg': 'rgb(var(--card-color-rgb) / <alpha-value>)',
+                        'shoot-text': 'rgb(var(--text-color-rgb) / <alpha-value>)',
+                        'shoot-border': 'rgb(var(--border-color-rgb) / <alpha-value>)',
+                        'shoot-black': 'rgb(var(--bg-color-rgb) / <alpha-value>)',
+                        'shoot-card': 'rgb(var(--card-color-rgb) / <alpha-value>)',
+                        'shoot-gold': '#C9A96E',
+                        'shoot-gold-light': '#D4B87A',
+                    },
+                    fontFamily: {
+                        'display': ['Playfair Display', 'serif'],
+                        'body': ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            scroll-behavior: smooth;
+        }
+        
+        .hero-bg {
+            background: linear-gradient(135deg, rgba(var(--bg-color-rgb), 0.7) 0%, rgba(var(--bg-color-rgb), 0.4) 100%),
+                        url('https://images.unsplash.com/photo-1554048612-387768052bf7?w=1920') center/cover;
+        }
+        
+        .gold-glow {
+            box-shadow: 0 0 20px rgba(201, 169, 110, 0.4);
+        }
+        
+        .gold-glow:hover {
+            box-shadow: 0 0 30px rgba(201, 169, 110, 0.6);
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+        
+        .image-zoom {
+            transition: transform 0.5s ease;
+        }
+        
+        .image-zoom:hover {
+            transform: scale(1.05);
+        }
+        
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.6s ease;
+        }
+        
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .masonry-grid {
+            column-count: 3;
+            column-gap: 16px;
+        }
+        
+        @media (max-width: 768px) {
+            .masonry-grid {
+                column-count: 2;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .masonry-grid {
+                column-count: 1;
+            }
+        }
+        
+        .masonry-item {
+            break-inside: avoid;
+            margin-bottom: 16px;
+        }
+        
+        .lightbox {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .lightbox.active {
+            display: flex;
+        }
+        
+        .calendar-day {
+            transition: all 0.2s ease;
+        }
+        
+        .calendar-day:hover:not(.disabled) {
+            background: rgba(201, 169, 110, 0.2);
+        }
+        
+        .calendar-day.selected {
+            background: #C9A96E;
+            color: var(--bg-color);
+        }
+        
+        .calendar-day.disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+        
+        .nav-blur {
+            backdrop-filter: blur(10px);
+            background: rgba(var(--bg-color-rgb), 0.9);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #C9A96E 0%, #D4B87A 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #C9A96E 0%, #B8985E 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 30px rgba(201, 169, 110, 0.5);
+        }
+        
+        .btn-outline {
+            border: 2px solid #C9A96E;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-outline:hover {
+            background: #C9A96E;
+            color: var(--bg-color);
+        }
+        
+        .cart-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #C9A96E;
+            color: var(--bg-color);
+            font-size: 10px;
+            font-weight: bold;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        input, select, textarea {
+            background: var(--card-color);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            transition: all 0.3s ease;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #C9A96E;
+            box-shadow: 0 0 10px rgba(201, 169, 110, 0.2);
+        }
+        
+        .service-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(180deg, transparent 0%, rgba(var(--bg-color-rgb), 0.9) 100%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .service-card:hover::before {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="bg-shoot-bg text-shoot-text font-body transition-colors duration-300">
+    <!-- Navbar -->
+    <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo -->
+                <a href="index.html" class="flex items-center space-x-2">
+                    <span class="text-2xl font-display font-bold gradient-text">Shoot.com</span>
+                </a>
+                
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="index.html" class="text-shoot-text/80 hover:text-shoot-gold transition-colors">Inicio</a>
+                    <a href="services.html" class="text-shoot-text/80 hover:text-shoot-gold transition-colors">Servicios</a>
+                    <a href="portfolio.html" class="text-shoot-text/80 hover:text-shoot-gold transition-colors">Portafolio</a>
+                    <a href="shop.html" class="text-shoot-text/80 hover:text-shoot-gold transition-colors">Tienda</a>
+                    <a href="booking.html" class="btn-primary px-6 py-2.5 rounded-full text-sm font-semibold">Reservar</a>
+                </div>
+                
+                <!-- Cart & Theme Icon -->
+                <div class="relative flex items-center gap-4">
+                    <button id="theme-toggle" class="text-shoot-text/80 hover:text-shoot-gold transition-colors focus:outline-none">
+                        <i class="fas fa-moon text-xl"></i>
+                    </button>
+                    <a href="shop.html" class="text-shoot-text/80 hover:text-shoot-gold transition-colors relative">
+                        <i class="fas fa-shopping-cart text-xl"></i>
+                        <span id="cart-badge" class="cart-badge hidden">0</span>
+                    </a>
+                </div>
+                
+                <!-- Mobile Menu Button -->
+                <button id="mobile-menu-btn" class="md:hidden text-shoot-text ml-4">
+                    <i class="fas fa-bars text-2xl"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-shoot-bg/95 backdrop-blur-lg">
+            <div class="px-4 pt-2 pb-6 space-y-2">
+                <a href="index.html" class="block py-3 text-shoot-text/80 hover:text-shoot-gold border-b border-shoot-border">Inicio</a>
+                <a href="services.html" class="block py-3 text-shoot-text/80 hover:text-shoot-gold border-b border-shoot-border">Servicios</a>
+                <a href="portfolio.html" class="block py-3 text-shoot-text/80 hover:text-shoot-gold border-b border-shoot-border">Portafolio</a>
+                <a href="shop.html" class="block py-3 text-shoot-text/80 hover:text-shoot-gold border-b border-shoot-border">Tienda</a>
+                <a href="booking.html" class="block mt-4 btn-primary px-6 py-3 rounded-full text-center font-semibold">Reservar sesión</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-bg min-h-screen flex items-center justify-center relative">
+        <div class="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-shoot-black"></div>
+        <div class="relative z-10 text-center px-4 max-w-5xl mx-auto">
+            <h1 class="font-display text-5xl md:text-7xl lg:text-8xl font-bold mb-6 leading-tight fade-in">
+                Capturamos momentos<br>que duran <span class="gradient-text">para siempre</span>
+            </h1>
+            <p class="text-xl md:text-2xl text-shoot-text/70 mb-10 max-w-3xl mx-auto fade-in" style="animation-delay: 0.2s;">
+                Estudio fotográfico premium especializado en retratos, eventos y fotografía comercial de alta calidad
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center fade-in" style="animation-delay: 0.4s;">
+                <a href="booking.html" class="btn-primary px-8 py-4 rounded-full text-lg font-semibold inline-flex items-center justify-center gap-2">
+                    <i class="fas fa-calendar-check"></i>
+                    Reservar sesión
+                </a>
+                <a href="portfolio.html" class="btn-outline px-8 py-4 rounded-full text-lg font-semibold inline-flex items-center justify-center gap-2">
+                    <i class="fas fa-images"></i>
+                    Ver portafolio
+                </a>
+            </div>
+        </div>
+        
+        <!-- Scroll indicator -->
+        <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce">
+            <i class="fas fa-chevron-down text-shoot-gold text-2xl"></i>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section class="py-24 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16 fade-in">
+                <span class="text-shoot-gold text-sm font-semibold tracking-wider uppercase">Nuestros servicios</span>
+                <h2 class="font-display text-4xl md:text-5xl font-bold mt-4 mb-6">Experiencias fotográficas únicas</h2>
+                <p class="text-shoot-text/60 max-w-2xl mx-auto text-lg">Ofrecemos una variedad de servicios profesionales para capturar tus momentos más especiales</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Service Card 1 -->
+                <div class="bg-shoot-card rounded-2xl overflow-hidden card-hover fade-in">
+                    <div class="relative h-64 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=600" alt="Retratos" class="w-full h-full object-cover image-zoom">
+                    </div>
+                    <div class="p-6">
+                        <div class="flex items-center gap-3 mb-3">
+                            <i class="fas fa-user text-shoot-gold text-xl"></i>
+                            <h3 class="font-display text-xl font-semibold">Retratos Profesionales</h3>
+                        </div>
+                        <p class="text-shoot-text/60 mb-4">Sesiones individuales, de pareja o familiares en estudio o locación</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-shoot-gold text-2xl font-bold">Desde $299</span>
+                            <a href="services.html" class="text-shoot-text/80 hover:text-shoot-gold transition-colors">Ver detalle <i class="fas fa-arrow-right ml-1"></i></a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Service Card 2 -->
+                <div class="bg-shoot-card rounded-2xl overflow-hidden card-hover fade-in" style="animation-delay: 0.1s;">
+                    <div class="relative h-64 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1519741497674-611481863552?w=600" alt="Bodas" class="w-full h-full object-cover image-zoom">
+                    </div>
+                    <div class="p-6">
+                        <div class="flex items-center gap-3 mb-3">
+                            <i class="fas fa-heart text-shoot-gold text-xl"></i>
+                            <h3 class="font-display text-xl font-semibold">Bodas y Eventos</h3>
+                        </div>
+                        <p class="text-shoot-text/60 mb-4">Cobertura completa de bodas, aniversarios y celebraciones especiales</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-shoot-gold text-2xl font-bold">Desde $1,499</span>
+                            <a href="services.html" class="text-shoot-text/80 hover:text-shoot-gold transition-colors">Ver detalle <i class="fas fa-arrow-right ml-1"></i></a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Service Card 3 -->
+                <div class="bg-shoot-card rounded-2xl overflow-hidden card-hover fade-in" style="animation-delay: 0.2s;">
+                    <div class="relative h-64 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=600" alt="Comercial" class="w-full h-full object-cover image-zoom">
+                    </div>
+                    <div class="p-6">
+                        <div class="flex items-center gap-3 mb-3">
+                            <i class="fas fa-briefcase text-shoot-gold text-xl"></i>
+                            <h3 class="font-display text-xl font-semibold">Fotografía Comercial</h3>
+                        </div>
+                        <p class="text-shoot-text/60 mb-4">Productos, moda, arquitectura y contenido para redes sociales</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-shoot-gold text-2xl font-bold">Desde $599</span>
+                            <a href="services.html" class="text-shoot-text/80 hover:text-shoot-gold transition-colors">Ver detalle <i class="fas fa-arrow-right ml-1"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center mt-12">
+                <a href="services.html" class="btn-outline px-8 py-3 rounded-full inline-flex items-center gap-2">
+                    Ver todos los servicios
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Portfolio Preview Section -->
+    <section class="py-24 bg-shoot-card/30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 fade-in">
+                <span class="text-shoot-gold text-sm font-semibold tracking-wider uppercase">Nuestro trabajo</span>
+                <h2 class="font-display text-4xl md:text-5xl font-bold mt-4 mb-6">Portafolio destacado</h2>
+                <p class="text-shoot-text/60 max-w-2xl mx-auto text-lg">Una selección de nuestras mejores sesiones fotográficas</p>
+            </div>
+            
+            <div class="masonry-grid">
+                <div class="masonry-item cursor-pointer group" onclick="openLightbox(this)">
+                    <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=600" alt="Retrato" class="w-full rounded-2xl image-zoom">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity rounded-2xl flex items-end p-4">
+                        <span class="text-shoot-text font-semibold">Retrato profesional</span>
+                    </div>
+                </div>
+                <div class="masonry-item cursor-pointer group" onclick="openLightbox(this)">
+                    <img src="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=600" alt="Boda" class="w-full rounded-2xl image-zoom">
+                </div>
+                <div class="masonry-item cursor-pointer group" onclick="openLightbox(this)">
+                    <img src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=600" alt="Moda" class="w-full rounded-2xl image-zoom">
+                </div>
+                <div class="masonry-item cursor-pointer group" onclick="openLightbox(this)">
+                    <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=600" alt="Retrato" class="w-full rounded-2xl image-zoom">
+                </div>
+                <div class="masonry-item cursor-pointer group" onclick="openLightbox(this)">
+                    <img src="https://images.unsplash.com/photo-1469334031218-e382a71b716b?w=600" alt="Moda" class="w-full rounded-2xl image-zoom">
+                </div>
+                <div class="masonry-item cursor-pointer group" onclick="openLightbox(this)">
+                    <img src="https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?w=600" alt="Producto" class="w-full rounded-2xl image-zoom">
+                </div>
+            </div>
+            
+            <div class="text-center mt-12">
+                <a href="portfolio.html" class="btn-primary px-8 py-3 rounded-full inline-flex items-center gap-2">
+                    Ver portafolio completo
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Shop Preview Section -->
+    <section class="py-24 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16 fade-in">
+                <span class="text-shoot-gold text-sm font-semibold tracking-wider uppercase">Tienda</span>
+                <h2 class="font-display text-4xl md:text-5xl font-bold mt-4 mb-6">Kits fotográficos</h2>
+                <p class="text-shoot-text/60 max-w-2xl mx-auto text-lg">Todo lo que necesitas para tus sesiones fotográficas</p>
+            </div>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Product 1 -->
+                <div class="bg-shoot-card rounded-2xl overflow-hidden card-hover fade-in">
+                    <div class="relative h-48 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=400" alt="Kit básico" class="w-full h-full object-cover image-zoom">
+                        <span class="absolute top-3 left-3 bg-shoot-gold text-shoot-black text-xs font-bold px-3 py-1 rounded-full">POPULAR</span>
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-semibold mb-1">Kit Básico</h3>
+                        <p class="text-shoot-text/50 text-sm mb-3">Iluminación y fondo</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-shoot-gold text-xl font-bold">$149</span>
+                            <button onclick="addToCart('Kit Básico', 149)" class="bg-shoot-text/10 hover:bg-shoot-gold hover:text-shoot-black text-shoot-text w-10 h-10 rounded-full flex items-center justify-center transition-all">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Product 2 -->
+                <div class="bg-shoot-card rounded-2xl overflow-hidden card-hover fade-in" style="animation-delay: 0.1s;">
+                    <div class="relative h-48 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1502920917128-1aa500764cbd?w=400" alt="Kit profesional" class="w-full h-full object-cover image-zoom">
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-semibold mb-1">Kit Profesional</h3>
+                        <p class="text-shoot-text/50 text-sm mb-3">Luces LED + Fondos</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-shoot-gold text-xl font-bold">$399</span>
+                            <button onclick="addToCart('Kit Profesional', 399)" class="bg-shoot-text/10 hover:bg-shoot-gold hover:text-shoot-black text-shoot-text w-10 h-10 rounded-full flex items-center justify-center transition-all">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Product 3 -->
+                <div class="bg-shoot-card rounded-2xl overflow-hidden card-hover fade-in" style="animation-delay: 0.2s;">
+                    <div class="relative h-48 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1550684848-fac1c5b4e853?w=400" alt="Fondo premium" class="w-full h-full object-cover image-zoom">
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-semibold mb-1">Fondos Premium</h3>
+                        <p class="text-shoot-text/50 text-sm mb-3">Set de 5 unidades</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-shoot-gold text-xl font-bold">$89</span>
+                            <button onclick="addToCart('Fondos Premium', 89)" class="bg-shoot-text/10 hover:bg-shoot-gold hover:text-shoot-black text-shoot-text w-10 h-10 rounded-full flex items-center justify-center transition-all">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Product 4 -->
+                <div class="bg-shoot-card rounded-2xl overflow-hidden card-hover fade-in" style="animation-delay: 0.3s;">
+                    <div class="relative h-48 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1564466021188-1e146189c41c?w=400" alt="Accesorios" class="w-full h-full object-cover image-zoom">
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-semibold mb-1">Accesorios</h3>
+                        <p class="text-shoot-text/50 text-sm mb-3">Reflectores y más</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-shoot-gold text-xl font-bold">$49</span>
+                            <button onclick="addToCart('Accesorios', 49)" class="bg-shoot-text/10 hover:bg-shoot-gold hover:text-shoot-black text-shoot-text w-10 h-10 rounded-full flex items-center justify-center transition-all">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center mt-12">
+                <a href="shop.html" class="btn-outline px-8 py-3 rounded-full inline-flex items-center gap-2">
+                    Ver tienda completa
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="py-24 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-r from-shoot-gold/20 to-transparent"></div>
+        <div class="max-w-4xl mx-auto text-center relative z-10 fade-in">
+            <h2 class="font-display text-4xl md:text-6xl font-bold mb-6">¿Listo para tu sesión?</h2>
+            <p class="text-xl text-shoot-text/70 mb-10 max-w-2xl mx-auto">Reserva ahora y obtén un 15% de descuento en tu primera sesión fotográfica con nosotros</p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <a href="booking.html" class="btn-primary px-10 py-4 rounded-full text-lg font-semibold inline-flex items-center justify-center gap-2">
+                    <i class="fas fa-calendar-check"></i>
+                    Reservar ahora
+                </a>
+                <a href="tel:+1234567890" class="btn-outline px-10 py-4 rounded-full text-lg font-semibold inline-flex items-center justify-center gap-2">
+                    <i class="fas fa-phone"></i>
+                    Llamar
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-shoot-card/50 border-t border-shoot-text/10 py-16 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-12">
+                <!-- Brand -->
+                <div>
+                    <span class="text-3xl font-display font-bold gradient-text block mb-4">Shoot.com</span>
+                    <p class="text-shoot-text/60 mb-6">Estudio fotográfico premium dedicado a capturar momentos inolvidables con elegancia y profesionalismo.</p>
+                    <div class="flex gap-4">
+                        <a href="#" class="w-10 h-10 rounded-full bg-shoot-text/10 flex items-center justify-center text-shoot-text/70 hover:bg-shoot-gold hover:text-shoot-black transition-all">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-shoot-text/10 flex items-center justify-center text-shoot-text/70 hover:bg-shoot-gold hover:text-shoot-black transition-all">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-shoot-text/10 flex items-center justify-center text-shoot-text/70 hover:bg-shoot-gold hover:text-shoot-black transition-all">
+                            <i class="fab fa-pinterest"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Quick Links -->
+                <div>
+                    <h4 class="font-semibold text-lg mb-4">Enlaces rápidos</h4>
+                    <ul class="space-y-3">
+                        <li><a href="services.html" class="text-shoot-text/60 hover:text-shoot-gold transition-colors">Servicios</a></li>
+                        <li><a href="portfolio.html" class="text-shoot-text/60 hover:text-shoot-gold transition-colors">Portafolio</a></li>
+                        <li><a href="shop.html" class="text-shoot-text/60 hover:text-shoot-gold transition-colors">Tienda</a></li>
+                        <li><a href="booking.html" class="text-shoot-text/60 hover:text-shoot-gold transition-colors">Reservas</a></li>
+                    </ul>
+                </div>
+                
+                <!-- Services -->
+                <div>
+                    <h4 class="font-semibold text-lg mb-4">Servicios</h4>
+                    <ul class="space-y-3">
+                        <li><a href="#" class="text-shoot-text/60 hover:text-shoot-gold transition-colors">Retratos</a></li>
+                        <li><a href="#" class="text-shoot-text/60 hover:text-shoot-gold transition-colors">Bodas</a></li>
+                        <li><a href="#" class="text-shoot-text/60 hover:text-shoot-gold transition-colors">Eventos</a></li>
+                        <li><a href="#" class="text-shoot-text/60 hover:text-shoot-gold transition-colors">Fotografía comercial</a></li>
+                    </ul>
+                </div>
+                
+                <!-- Contact -->
+                <div>
+                    <h4 class="font-semibold text-lg mb-4">Contacto</h4>
+                    <ul class="space-y-3">
+                        <li class="flex items-center gap-3 text-shoot-text/60">
+                            <i class="fas fa-map-marker-alt text-shoot-gold"></i>
+                            Av. Principal 123, Ciudad
+                        </li>
+                        <li class="flex items-center gap-3 text-shoot-text/60">
+                            <i class="fas fa-phone text-shoot-gold"></i>
+                            +1 234 567 890
+                        </li>
+                        <li class="flex items-center gap-3 text-shoot-text/60">
+                            <i class="fas fa-envelope text-shoot-gold"></i>
+                            info@shoot.com
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-shoot-text/10 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+                <p class="text-shoot-text/40 text-sm">© 2026 Shoot.com. Todos los derechos reservados.</p>
+                <div class="flex gap-6 text-sm">
+                    <a href="#" class="text-shoot-text/40 hover:text-shoot-gold transition-colors">Política de privacidad</a>
+                    <a href="#" class="text-shoot-text/40 hover:text-shoot-gold transition-colors">Términos de servicio</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Lightbox -->
+    <div id="lightbox" class="lightbox" onclick="closeLightbox()">
+        <button class="absolute top-4 right-4 text-shoot-text text-4xl hover:text-shoot-gold transition-colors z-10">
+            <i class="fas fa-times"></i>
+        </button>
+        <img id="lightbox-img" src="" alt="" class="max-w-90vw max-h-90vh object-contain rounded-lg">
+    </div>
+
+    <script>
+        // Navbar scroll effect
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('nav-blur');
+            } else {
+                navbar.classList.remove('nav-blur');
+            }
+        });
+
+        // Mobile menu toggle
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // Fade in animation on scroll
+        const fadeElements = document.querySelectorAll('.fade-in');
+        const fadeObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        fadeElements.forEach(el => fadeObserver.observe(el));
+
+        // Lightbox functionality
+        function openLightbox(element) {
+            const img = element.querySelector('img');
+            const lightbox = document.getElementById('lightbox');
+            const lightboxImg = document.getElementById('lightbox-img');
+            lightboxImg.src = img.src;
+            lightbox.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeLightbox() {
+            const lightbox = document.getElementById('lightbox');
+            lightbox.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        // Cart functionality
+        let cart = JSON.parse(localStorage.getItem('shootCart')) || [];
+        
+        function updateCartBadge() {
+            const badge = document.getElementById('cart-badge');
+            if (cart.length > 0) {
+                badge.textContent = cart.length;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        function addToCart(name, price) {
+            cart.push({ name, price });
+            localStorage.setItem('shootCart', JSON.stringify(cart));
+            updateCartBadge();
+            
+            // Show notification
+            const notification = document.createElement('div');
+            notification.className = 'fixed bottom-4 right-4 bg-shoot-gold text-shoot-black px-6 py-3 rounded-lg shadow-lg z-50 animate-fade-in';
+            notification.innerHTML = `<i class="fas fa-check-circle mr-2"></i> ${name} agregado al carrito`;
+            document.body.appendChild(notification);
+            setTimeout(() => notification.remove(), 3000);
+        }
+
+        // Initialize cart badge
+        updateCartBadge();
+
+        // Keyboard support for lightbox
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeLightbox();
+        });
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,31 @@
+/* theme.css */
+:root {
+  /* LIGHT THEME */
+  --bg-color-rgb: 255 255 255;      /* #FFFFFF */
+  --card-color-rgb: 243 244 246;    /* #F3F4F6 */
+  --text-color-rgb: 17 24 39;       /* #111827 */
+  --border-color-rgb: 229 231 235;  /* #E5E7EB */
+  
+  --bg-color: rgb(var(--bg-color-rgb));
+  --card-color: rgb(var(--card-color-rgb));
+  --text-color: rgb(var(--text-color-rgb));
+  --border-color: rgb(var(--border-color-rgb));
+}
+
+.dark {
+  /* DARK THEME */
+  --bg-color-rgb: 11 11 11;         /* #0B0B0B */
+  --card-color-rgb: 26 26 26;       /* #1A1A1A */
+  --text-color-rgb: 255 255 255;    /* #FFFFFF */
+  --border-color-rgb: 255 255 255;  
+  
+  --bg-color: rgb(var(--bg-color-rgb));
+  --card-color: rgb(var(--card-color-rgb));
+  --text-color: rgb(var(--text-color-rgb));
+  --border-color: rgb(var(--border-color-rgb));
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+}

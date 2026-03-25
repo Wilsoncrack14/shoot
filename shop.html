@@ -1,0 +1,945 @@
+�<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tienda | Shoot.com</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/theme.css">
+    <script src="js/theme.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        'shoot-bg': 'rgb(var(--bg-color-rgb) / <alpha-value>)',
+                        'shoot-card-bg': 'rgb(var(--card-color-rgb) / <alpha-value>)',
+                        'shoot-text': 'rgb(var(--text-color-rgb) / <alpha-value>)',
+                        'shoot-border': 'rgb(var(--border-color-rgb) / <alpha-value>)',
+                        'shoot-black': 'rgb(var(--bg-color-rgb) / <alpha-value>)',
+                        'shoot-card': 'rgb(var(--card-color-rgb) / <alpha-value>)',
+                        'shoot-gold': '#C9A96E',
+                        'shoot-gold-light': '#D4B87A',
+                    },
+                    fontFamily: {
+                        'display': ['Playfair Display', 'serif'],
+                        'body': ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            scroll-behavior: smooth;
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+        
+        .image-zoom {
+            transition: transform 0.5s ease;
+        }
+        
+        .card-hover:hover .image-zoom {
+            transform: scale(1.05);
+        }
+        
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.6s ease;
+        }
+        
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .nav-blur {
+            backdrop-filter: blur(10px);
+            background: rgba(var(--bg-color-rgb), 0.9);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #C9A96E 0%, #D4B87A 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #C9A96E 0%, #B8985E 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 30px rgba(201, 169, 110, 0.5);
+        }
+        
+        .btn-outline {
+            border: 2px solid #C9A96E;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-outline:hover {
+            background: #C9A96E;
+            color: var(--bg-color);
+        }
+        
+        .cart-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #C9A96E;
+            color: var(--bg-color);
+            font-size: 10px;
+            font-weight: bold;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .cart-sidebar {
+            position: fixed;
+            top: 0;
+            right: -400px;
+            width: 400px;
+            max-width: 100%;
+            height: 100%;
+            background: var(--bg-color);
+            z-index: 1000;
+            transition: right 0.3s ease;
+            border-left: 1px solid var(--border-color);
+        }
+        
+        .cart-sidebar.open {
+            right: 0;
+        }
+        
+        .cart-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.7);
+            z-index: 999;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .cart-overlay.open {
+            display: block;
+            opacity: 1;
+        }
+        
+        .quantity-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            background: rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .quantity-btn:hover {
+            background: #C9A96E;
+            color: var(--bg-color);
+        }
+        
+        .notification {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: #C9A96E;
+            color: var(--bg-color);
+            padding: 16px 24px;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            z-index: 1001;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+        
+        .notification.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        
+        .filter-btn {
+            transition: all 0.3s ease;
+        }
+        
+        .filter-btn.active {
+            background: #C9A96E;
+            color: var(--bg-color);
+        }
+    </style>
+</head>
+<body class="bg-shoot-bg text-shoot-text font-body transition-colors duration-300">
+    <!-- Navbar -->
+    <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 nav-blur">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <a href="index.html" class="flex items-center space-x-2">
+                    <span class="text-2xl font-display font-bold gradient-text">Shoot.com</span>
+                </a>
+                
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="index.html" class="text-shoot-text/80 hover:text-shoot-gold transition-colors">Inicio</a>
+                    <a href="services.html" class="text-shoot-text/80 hover:text-shoot-gold transition-colors">Servicios</a>
+                    <a href="portfolio.html" class="text-shoot-text/80 hover:text-shoot-gold transition-colors">Portafolio</a>
+                    <a href="shop.html" class="text-shoot-gold font-semibold">Tienda</a>
+                    <a href="booking.html" class="btn-primary px-6 py-2.5 rounded-full text-sm font-semibold">Reservar</a>
+                </div>
+                
+                <div class="flex items-center gap-4">
+                    <button id="theme-toggle" class="text-shoot-text/80 hover:text-shoot-gold transition-colors focus:outline-none">
+                        <i class="fas fa-moon text-xl"></i>
+                    </button>
+                    <button onclick="toggleCart()" class="relative text-shoot-text/80 hover:text-shoot-gold transition-colors">
+                        <i class="fas fa-shopping-cart text-xl"></i>
+                        <span id="cart-badge" class="cart-badge hidden">0</span>
+                    </button>
+                    
+                    <button id="mobile-menu-btn" class="md:hidden text-shoot-text">
+                        <i class="fas fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div id="mobile-menu" class="hidden md:hidden bg-shoot-bg/95 backdrop-blur-lg">
+            <div class="px-4 pt-2 pb-6 space-y-2">
+                <a href="index.html" class="block py-3 text-shoot-text/80 hover:text-shoot-gold border-b border-shoot-text/10">Inicio</a>
+                <a href="services.html" class="block py-3 text-shoot-text/80 hover:text-shoot-gold border-b border-shoot-text/10">Servicios</a>
+                <a href="portfolio.html" class="block py-3 text-shoot-text/80 hover:text-shoot-gold border-b border-shoot-text/10">Portafolio</a>
+                <a href="shop.html" class="block py-3 text-shoot-gold border-b border-shoot-text/10">Tienda</a>
+                <a href="booking.html" class="block mt-4 btn-primary px-6 py-3 rounded-full text-center font-semibold">Reservar sesión</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <section class="pt-32 pb-16 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto text-center">
+            <span class="text-shoot-gold text-sm font-semibold tracking-wider uppercase fade-in">Tienda</span>
+            <h1 class="font-display text-5xl md:text-6xl font-bold mt-4 mb-6 fade-in" style="animation-delay: 0.1s;">Kits Fotográficos</h1>
+            <p class="text-shoot-text/60 max-w-2xl mx-auto text-lg fade-in" style="animation-delay: 0.2s;">Todo el equipo necesario para tus sesiones fotográficas profesionales</p>
+        </div>
+    </section>
+
+    <!-- Filter Buttons -->
+    <section class="pb-8 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex flex-wrap justify-center gap-3 fade-in">
+                <button class="filter-btn active px-6 py-2 rounded-full text-sm font-medium" data-filter="all">Todos</button>
+                <button class="filter-btn px-6 py-2 rounded-full text-sm font-medium border border-shoot-text/20" data-filter="iluminacion">Iluminación</button>
+                <button class="filter-btn px-6 py-2 rounded-full text-sm font-medium border border-shoot-text/20" data-filter="fondos">Fondos</button>
+                <button class="filter-btn px-6 py-2 rounded-full text-sm font-medium border border-shoot-text/20" data-filter="accesorios">Accesorios</button>
+                <button class="filter-btn px-6 py-2 rounded-full text-sm font-medium border border-shoot-text/20" data-filter="kits">Kits</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Products Grid -->
+    <section class="py-8 pb-24 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" id="products-grid">
+                
+                <!-- Product 1 -->
+                <div class="bg-shoot-card rounded-2xl overflow-hidden card-hover fade-in product-item" data-category="iluminacion" data-id="1" data-name="Luz LED Profesional" data-price="199">
+                    <div class="relative h-56 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1550684848-fac1c5b4e853?w=400" alt="Luz LED" class="w-full h-full object-cover image-zoom">
+                        <span class="absolute top-3 left-3 bg-shoot-gold text-shoot-black text-xs font-bold px-3 py-1 rounded-full">POPULAR</span>
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-semibold text-lg mb-1">Luz LED Profesional</h3>
+                        <p class="text-shoot-text/50 text-sm mb-4">Luz continua regulable con trípode</p>
+                        
+                        <div class="flex items-center justify-between">
+                            <span class="text-shoot-gold text-2xl font-bold">$199</span>
+                            <button onclick="addToCart('Luz LED Profesional', 199, 'https://images.unsplash.com/photo-1550684848-fac1c5b4e853?w=100')" class="btn-primary w-10 h-10 rounded-full flex items-center justify-center">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product 2 -->
+                <div class="bg-shoot-card rounded-2xl overflow-hidden card-hover fade-in product-item" data-category="fondos" data-id="2" data-name="Fondo Blanco 3x3m" data-price="89">
+                    <div class="relative h-56 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1544531696-2818b7728b30?w=400" alt="Fondo Blanco" class="w-full h-full object-cover image-zoom">
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-semibold text-lg mb-1">Fondo Blanco 3x3m</h3>
+                        <p class="text-shoot-text/50 text-sm mb-4">Tela sin arrugas con soporte incluido</p>
+                        
+                        <div class="flex items-center justify-between">
+                            <span class="text-shoot-gold text-2xl font-bold">$89</span>
+                            <button onclick="addToCart('Fondo Blanco 3x3m', 89, 'https://images.unsplash.com/photo-1544531696-2818b7728b30?w=100')" class="btn-primary w-10 h-10 rounded-full flex items-center justify-center">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product 3 -->
+                <div class="bg-shoot-card rounded-2xl overflow-hidden card-hover fade-in product-item" data-category="accesorios" data-id="3" data-name="Reflector 5 en 1" data-price="49">
+                    <div class="relative h-56 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1564466021188-1e146189c41c?w=400" alt="Reflector" class="w-full h-full object-cover image-zoom">
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-semibold text-lg mb-1">Reflector 5 en 1</h3>
+                        <p class="text-shoot-text/50 text-sm mb-4">Plegable con múltiples superficies</p>
+                        
+                        <div class="flex items-center justify-between">
+                            <span class="text-shoot-gold text-2xl font-bold">$49</span>
+                            <button onclick="addToCart('Reflector 5 en 1', 49, 'https://images.unsplash.com/photo-1564466021188-1e146189c41c?w=100')" class="btn-primary w-10 h-10 rounded-full flex items-center justify-center">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product 4 -->
+                <div class="bg-shoot-card rounded-2xl overflow-hidden card-hover fade-in product-item" data-category="kits" data-id="4" data-name="Kit Básico Estudio" data-price="299">
+                    <div class="relative h-56 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=400" alt="Kit Básico" class="w-full h-full object-cover image-zoom">
+                        <span class="absolute top-3 left-3 bg-green-500 text-shoot-text text-xs font-bold px-3 py-1 rounded-full">OFERTA</span>
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-semibold text-lg mb-1">Kit Básico Estudio</h3>
+                        <p class="text-shoot-text/50 text-sm mb-4">Fondo + 2 luces + soportes</p>
+                        
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <span class="text-shoot-text/40 text-sm line-through">$350</span>
+                                <span class="text-shoot-gold text-2xl font-bold ml-2">$299</span>
+                            </div>
+                            <button onclick="addToCart('Kit Básico Estudio', 299, 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=100')" class="btn-primary w-10 h-10 rounded-full flex items-center justify-center">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product 5 -->
+                <div class="bg-shoot-card rounded-2xl overflow-hidden card-hover fade-in product-item" data-category="iluminacion" data-id="5" data-name="Softbox 60x60cm" data-price="129">
+                    <div class="relative h-56 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1502982720700-bfff97f2ecac?w=400" alt="Softbox" class="w-full h-full object-cover image-zoom">
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-semibold text-lg mb-1">Softbox 60x60cm</h3>
+                        <p class="text-shoot-text/50 text-sm mb-4">Luz suave profesional con trípode</p>
+                        
+                        <div class="flex items-center justify-between">
+                            <span class="text-shoot-gold text-2xl font-bold">$129</span>
+                            <button onclick="addToCart('Softbox 60x60cm', 129, 'https://images.unsplash.com/photo-1502982720700-bfff97f2ecac?w=100')" class="btn-primary w-10 h-10 rounded-full flex items-center justify-center">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product 6 -->
+                <div class="bg-shoot-card rounded-2xl overflow-hidden card-hover fade-in product-item" data-category="fondos" data-id="6" data-name="Set Fondos 5 colores" data-price="149">
+                    <div class="relative h-56 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1550684848-86a5d8727436?w=400" alt="Set Fondos" class="w-full h-full object-cover image-zoom">
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-semibold text-lg mb-1">Set Fondos 5 colores</h3>
+                        <p class="text-shoot-text/50 text-sm mb-4">Papel seamless premium 2.7m</p>
+                        
+                        <div class="flex items-center justify-between">
+                            <span class="text-shoot-gold text-2xl font-bold">$149</span>
+                            <button onclick="addToCart('Set Fondos 5 colores', 149, 'https://images.unsplash.com/photo-1550684848-86a5d8727436?w=100')" class="btn-primary w-10 h-10 rounded-full flex items-center justify-center">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product 7 -->
+                <div class="bg-shoot-card rounded-2xl overflow-hidden card-hover fade-in product-item" data-category="accesorios" data-id="7" data-name="Trípode Profesional" data-price="159">
+                    <div class="relative h-56 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1502920917128-1aa500764cbd?w=400" alt="Trípode" class="w-full h-full object-cover image-zoom">
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-semibold text-lg mb-1">Trípode Profesional</h3>
+                        <p class="text-shoot-text/50 text-sm mb-4">Aluminio ligero, altura 2m</p>
+                        
+                        <div class="flex items-center justify-between">
+                            <span class="text-shoot-gold text-2xl font-bold">$159</span>
+                            <button onclick="addToCart('Trípode Profesional', 159, 'https://images.unsplash.com/photo-1502920917128-1aa500764cbd?w=100')" class="btn-primary w-10 h-10 rounded-full flex items-center justify-center">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product 8 -->
+                <div class="bg-shoot-card rounded-2xl overflow-hidden card-hover fade-in product-item" data-category="kits" data-id="8" data-name="Kit Profesional Pro" data-price="599">
+                    <div class="relative h-56 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1554048612-bb101f1cf8f7?w=400" alt="Kit Profesional" class="w-full h-full object-cover image-zoom">
+                        <span class="absolute top-3 left-3 bg-shoot-gold text-shoot-black text-xs font-bold px-3 py-1 rounded-full">PREMIUM</span>
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-semibold text-lg mb-1">Kit Profesional Pro</h3>
+                        <p class="text-shoot-text/50 text-sm mb-4">Equipo completo de estudio</p>
+                        
+                        <div class="flex items-center justify-between">
+                            <span class="text-shoot-gold text-2xl font-bold">$599</span>
+                            <button onclick="addToCart('Kit Profesional Pro', 599, 'https://images.unsplash.com/photo-1554048612-bb101f1cf8f7?w=100')" class="btn-primary w-10 h-10 rounded-full flex items-center justify-center">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product 9 -->
+                <div class="bg-shoot-card rounded-2xl overflow-hidden card-hover fade-in product-item" data-category="iluminacion" data-id="9" data-name="Flash Estudio 400W" data-price="349">
+                    <div class="relative h-56 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1565814329452-e1efa11c5b89?w=400" alt="Flash" class="w-full h-full object-cover image-zoom">
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-semibold text-lg mb-1">Flash Estudio 400W</h3>
+                        <p class="text-shoot-text/50 text-sm mb-4">Con trigger inalámbrico incluido</p>
+                        
+                        <div class="flex items-center justify-between">
+                            <span class="text-shoot-gold text-2xl font-bold">$349</span>
+                            <button onclick="addToCart('Flash Estudio 400W', 349, 'https://images.unsplash.com/photo-1565814329452-e1efa11c5b89?w=100')" class="btn-primary w-10 h-10 rounded-full flex items-center justify-center">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product 10 -->
+                <div class="bg-shoot-card rounded-2xl overflow-hidden card-hover fade-in product-item" data-category="fondos" data-id="10" data-name="Fondo Verde Chroma" data-price="79">
+                    <div class="relative h-56 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1550684848-fac1c5b4e853?w=400" alt="Chroma" class="w-full h-full object-cover image-zoom">
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-semibold text-lg mb-1">Fondo Verde Chroma</h3>
+                        <p class="text-shoot-text/50 text-sm mb-4">3x3m para efectos especiales</p>
+                        
+                        <div class="flex items-center justify-between">
+                            <span class="text-shoot-gold text-2xl font-bold">$79</span>
+                            <button onclick="addToCart('Fondo Verde Chroma', 79, 'https://images.unsplash.com/photo-1550684848-fac1c5b4e853?w=100')" class="btn-primary w-10 h-10 rounded-full flex items-center justify-center">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product 11 -->
+                <div class="bg-shoot-card rounded-2xl overflow-hidden card-hover fade-in product-item" data-category="accesorios" data-id="11" data-name="Brazo Flexible" data-price="59">
+                    <div class="relative h-56 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1554048612-bb101f1cf8f7?w=400" alt="Brazo" class="w-full h-full object-cover image-zoom">
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-semibold text-lg mb-1">Brazo Flexible</h3>
+                        <p class="text-shoot-text/50 text-sm mb-4">Soporte para reflectores</p>
+                        
+                        <div class="flex items-center justify-between">
+                            <span class="text-shoot-gold text-2xl font-bold">$59</span>
+                            <button onclick="addToCart('Brazo Flexible', 59, 'https://images.unsplash.com/photo-1554048612-bb101f1cf8f7?w=100')" class="btn-primary w-10 h-10 rounded-full flex items-center justify-center">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product 12 -->
+                <div class="bg-shoot-card rounded-2xl overflow-hidden card-hover fade-in product-item" data-category="accesorios" data-id="12" data-name="Trigger Inalámbrico" data-price="89">
+                    <div class="relative h-56 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=400" alt="Trigger" class="w-full h-full object-cover image-zoom">
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-semibold text-lg mb-1">Trigger Inalámbrico</h3>
+                        <p class="text-shoot-text/50 text-sm mb-4">Control remoto para flashes</p>
+                        
+                        <div class="flex items-center justify-between">
+                            <span class="text-shoot-gold text-2xl font-bold">$89</span>
+                            <button onclick="addToCart('Trigger Inalámbrico', 89, 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=100')" class="btn-primary w-10 h-10 rounded-full flex items-center justify-center">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-shoot-card/50 border-t border-shoot-text/10 py-16 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-12">
+                <div>
+                    <span class="text-3xl font-display font-bold gradient-text block mb-4">Shoot.com</span>
+                    <p class="text-shoot-text/60 mb-6">Estudio fotográfico premium dedicado a capturar momentos inolvidables.</p>
+                    <div class="flex gap-4">
+                        <a href="#" class="w-10 h-10 rounded-full bg-shoot-text/10 flex items-center justify-center text-shoot-text/70 hover:bg-shoot-gold hover:text-shoot-black transition-all">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-shoot-text/10 flex items-center justify-center text-shoot-text/70 hover:bg-shoot-gold hover:text-shoot-black transition-all">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-shoot-text/10 flex items-center justify-center text-shoot-text/70 hover:bg-shoot-gold hover:text-shoot-black transition-all">
+                            <i class="fab fa-pinterest"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold text-lg mb-4">Enlaces rápidos</h4>
+                    <ul class="space-y-3">
+                        <li><a href="index.html" class="text-shoot-text/60 hover:text-shoot-gold transition-colors">Inicio</a></li>
+                        <li><a href="services.html" class="text-shoot-text/60 hover:text-shoot-gold transition-colors">Servicios</a></li>
+                        <li><a href="portfolio.html" class="text-shoot-text/60 hover:text-shoot-gold transition-colors">Portafolio</a></li>
+                        <li><a href="shop.html" class="text-shoot-text/60 hover:text-shoot-gold transition-colors">Tienda</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold text-lg mb-4">Categorías</h4>
+                    <ul class="space-y-3">
+                        <li><a href="#" class="text-shoot-text/60 hover:text-shoot-gold transition-colors">Iluminación</a></li>
+                        <li><a href="#" class="text-shoot-text/60 hover:text-shoot-gold transition-colors">Fondos</a></li>
+                        <li><a href="#" class="text-shoot-text/60 hover:text-shoot-gold transition-colors">Accesorios</a></li>
+                        <li><a href="#" class="text-shoot-text/60 hover:text-shoot-gold transition-colors">Kits</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold text-lg mb-4">Contacto</h4>
+                    <ul class="space-y-3">
+                        <li class="flex items-center gap-3 text-shoot-text/60">
+                            <i class="fas fa-map-marker-alt text-shoot-gold"></i>
+                            Av. Principal 123, Ciudad
+                        </li>
+                        <li class="flex items-center gap-3 text-shoot-text/60">
+                            <i class="fas fa-phone text-shoot-gold"></i>
+                            +1 234 567 890
+                        </li>
+                        <li class="flex items-center gap-3 text-shoot-text/60">
+                            <i class="fas fa-envelope text-shoot-gold"></i>
+                            info@shoot.com
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-shoot-text/10 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+                <p class="text-shoot-text/40 text-sm">© 2026 Shoot.com. Todos los derechos reservados.</p>
+                <div class="flex gap-6 text-sm">
+                    <a href="#" class="text-shoot-text/40 hover:text-shoot-gold transition-colors">Política de privacidad</a>
+                    <a href="#" class="text-shoot-text/40 hover:text-shoot-gold transition-colors">Términos de servicio</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Product Details Modal -->
+    <div id="gallery-modal" class="fixed inset-0 z-[100] bg-shoot-bg/95 backdrop-blur-md hidden flex-col items-center justify-center opacity-0 transition-opacity duration-300 p-4 sm:p-6 sm:py-12">
+        <button onclick="closeGallery()" class="absolute top-4 right-4 sm:top-6 sm:right-6 text-shoot-text/70 hover:text-shoot-gold text-3xl sm:text-4xl z-[110] transition-colors">
+            <i class="fas fa-times"></i>
+        </button>
+
+        <!-- Main Modal Container -->
+        <div class="bg-shoot-card/95 border border-shoot-border/50 rounded-2xl shadow-2xl w-full max-w-6xl max-h-full overflow-y-auto m-auto flex flex-col lg:flex-row gap-8 p-6 lg:p-8" style="scrollbar-width: thin; scrollbar-color: #C9A96E transparent;" onclick="event.stopPropagation()">
+            
+            <!-- Left: Gallery -->
+            <div class="w-full lg:w-3/5 flex flex-col gap-4 relative">
+                <!-- Main Image -->
+                <div class="relative w-full aspect-square md:aspect-[4/3] bg-shoot-bg/50 rounded-xl flex items-center justify-center group overflow-hidden">
+                    <button onclick="prevGalleryImage()" class="absolute left-2 top-1/2 -translate-y-1/2 text-white hover:text-shoot-gold text-2xl z-[110] transition-colors bg-black/40 hover:bg-black/60 w-10 h-10 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <button onclick="nextGalleryImage()" class="absolute right-2 top-1/2 -translate-y-1/2 text-white hover:text-shoot-gold text-2xl z-[110] transition-colors bg-black/40 hover:bg-black/60 w-10 h-10 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                    <img id="gallery-image" src="" alt="Gallery" class="max-w-full max-h-full object-contain transition-all duration-200 rounded-lg">
+                </div>
+                
+                <!-- Thumbnails -->
+                <div class="flex gap-3 overflow-x-auto pb-2" id="gallery-thumbnails" style="scrollbar-width: none;">
+                    <!-- Thumbnails injected here -->
+                </div>
+            </div>
+
+            <!-- Right: Details -->
+            <div class="w-full lg:w-2/5 flex flex-col justify-center">
+                <span id="modal-category" class="text-shoot-gold text-sm font-bold tracking-wider uppercase mb-2">Categoría</span>
+                <h2 id="modal-title" class="text-3xl sm:text-4xl font-display font-bold mb-3">Nombre del Producto</h2>
+                <p id="modal-price" class="text-2xl font-semibold mb-6">$0.00</p>
+                
+                <p id="modal-desc" class="text-shoot-text/70 mb-8 leading-relaxed text-lg">
+                    Equipo fotográfico profesional diseñado para brindarte los mejores resultados.
+                </p>
+                
+                <ul class="space-y-4 mb-8 text-sm text-shoot-text/80">
+                    <li class="flex items-center gap-3"><div class="w-6 h-6 rounded-full bg-shoot-gold/20 flex items-center justify-center"><i class="fas fa-check text-shoot-gold text-xs"></i></div> Envío gratis en pedidos sobre $200</li>
+                    <li class="flex items-center gap-3"><div class="w-6 h-6 rounded-full bg-shoot-gold/20 flex items-center justify-center"><i class="fas fa-check text-shoot-gold text-xs"></i></div> Garantía oficial de 1 año</li>
+                    <li class="flex items-center gap-3"><div class="w-6 h-6 rounded-full bg-shoot-gold/20 flex items-center justify-center"><i class="fas fa-check text-shoot-gold text-xs"></i></div> Soporte técnico 24/7</li>
+                    <li class="flex items-center gap-3"><div class="w-6 h-6 rounded-full bg-shoot-gold/20 flex items-center justify-center"><i class="fas fa-check text-shoot-gold text-xs"></i></div> Devolución en 30 días</li>
+                </ul>
+
+                <button id="modal-add-cart" class="btn-primary w-full py-4 rounded-full font-semibold text-lg flex items-center justify-center gap-2 transition-transform hover:scale-[1.02] mt-auto">
+                    <i class="fas fa-shopping-cart"></i> Agregar al carrito
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cart Overlay -->
+    <div id="cart-overlay" class="cart-overlay" onclick="toggleCart()"></div>
+
+    <!-- Cart Sidebar -->
+    <div id="cart-sidebar" class="cart-sidebar">
+        <div class="p-6 h-full flex flex-col">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-2xl font-display font-bold">Tu Carrito</h2>
+                <button onclick="toggleCart()" class="text-shoot-text/60 hover:text-shoot-text">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <div id="cart-items" class="flex-1 overflow-y-auto space-y-4">
+                <!-- Cart items will be inserted here -->
+            </div>
+            
+            <div id="cart-empty" class="flex-1 flex flex-col items-center justify-center text-center">
+                <i class="fas fa-shopping-cart text-6xl text-shoot-text/20 mb-4"></i>
+                <p class="text-shoot-text/60">Tu carrito está vacío</p>
+                <a href="shop.html" class="mt-4 text-shoot-gold hover:underline">Ver productos</a>
+            </div>
+            
+            <div id="cart-footer" class="border-t border-shoot-text/10 pt-4 mt-4 hidden">
+                <div class="flex justify-between mb-4">
+                    <span class="text-shoot-text/60">Subtotal</span>
+                    <span id="cart-subtotal" class="font-bold">$0</span>
+                </div>
+                <button class="w-full btn-primary py-3 rounded-full font-semibold">
+                    Proceder al pago
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div id="notification" class="notification">
+        <i class="fas fa-check-circle mr-2"></i>
+        <span id="notification-text">Producto agregado al carrito</span>
+    </div>
+
+    <script>
+        // Cart state
+        let cart = JSON.parse(localStorage.getItem('shootCart')) || [];
+
+        // Filter functionality
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const productItems = document.querySelectorAll('.product-item');
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+
+                const filter = btn.getAttribute('data-filter');
+
+                productItems.forEach(item => {
+                    if (filter === 'all' || item.getAttribute('data-category') === filter) {
+                        item.style.display = 'block';
+                        item.style.animation = 'fadeIn 0.5s ease forwards';
+                    } else {
+                        item.style.display = 'none';
+                    }
+                });
+            });
+        });
+
+        // Cart functions
+        function toggleCart() {
+            const sidebar = document.getElementById('cart-sidebar');
+            const overlay = document.getElementById('cart-overlay');
+            sidebar.classList.toggle('open');
+            overlay.classList.toggle('open');
+            document.body.style.overflow = sidebar.classList.contains('open') ? 'hidden' : 'auto';
+        }
+
+        function addToCart(name, price, image) {
+            const existingItem = cart.find(item => item.name === name);
+            
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({ name, price, image, quantity: 1 });
+            }
+            
+            saveCart();
+            updateCartUI();
+            showNotification(`${name} agregado al carrito`);
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            saveCart();
+            updateCartUI();
+        }
+
+        function updateQuantity(index, delta) {
+            cart[index].quantity += delta;
+            if (cart[index].quantity <= 0) {
+                removeFromCart(index);
+            } else {
+                saveCart();
+                updateCartUI();
+            }
+        }
+
+        function saveCart() {
+            localStorage.setItem('shootCart', JSON.stringify(cart));
+        }
+
+        function updateCartUI() {
+            const cartItems = document.getElementById('cart-items');
+            const cartEmpty = document.getElementById('cart-empty');
+            const cartFooter = document.getElementById('cart-footer');
+            const cartSubtotal = document.getElementById('cart-subtotal');
+            const cartBadge = document.getElementById('cart-badge');
+
+            // Update badge
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            if (totalItems > 0) {
+                cartBadge.textContent = totalItems;
+                cartBadge.classList.remove('hidden');
+            } else {
+                cartBadge.classList.add('hidden');
+            }
+
+            // Update cart content
+            if (cart.length === 0) {
+                cartItems.innerHTML = '';
+                cartEmpty.style.display = 'flex';
+                cartFooter.classList.add('hidden');
+            } else {
+                cartEmpty.style.display = 'none';
+                cartFooter.classList.remove('hidden');
+                
+                cartItems.innerHTML = cart.map((item, index) => `
+                    <div class="flex gap-4 bg-shoot-text/5 p-4 rounded-xl">
+                        <img src="${item.image}" alt="${item.name}" class="w-20 h-20 object-cover rounded-lg">
+                        <div class="flex-1">
+                            <h4 class="font-semibold text-sm">${item.name}</h4>
+                            <p class="text-shoot-gold font-bold">$${item.price}</p>
+                            <div class="flex items-center gap-2 mt-2">
+                                <button onclick="updateQuantity(${index}, -1)" class="quantity-btn"><i class="fas fa-minus text-xs"></i></button>
+                                <span class="w-8 text-center">${item.quantity}</span>
+                                <button onclick="updateQuantity(${index}, 1)" class="quantity-btn"><i class="fas fa-plus text-xs"></i></button>
+                            </div>
+                        </div>
+                        <button onclick="removeFromCart(${index})" class="text-shoot-text/40 hover:text-red-400 self-start">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `).join('');
+
+                const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+                cartSubtotal.textContent = `$${subtotal}`;
+            }
+        }
+
+        function showNotification(text) {
+            const notification = document.getElementById('notification');
+            const notificationText = document.getElementById('notification-text');
+            notificationText.textContent = text;
+            notification.classList.add('show');
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Mobile menu
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // Fade animation
+        const fadeElements = document.querySelectorAll('.fade-in');
+        const fadeObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        fadeElements.forEach(el => fadeObserver.observe(el));
+
+        // Initialize cart
+        updateCartUI();
+
+        // Product Gallery functionality
+        const galleryModal = document.getElementById('gallery-modal');
+        const galleryImage = document.getElementById('gallery-image');
+        const galleryThumbnails = document.getElementById('gallery-thumbnails');
+        let currentGalleryImages = [];
+        let currentGalleryIndex = 0;
+
+        const mockExtraPhotos = {
+            'iluminacion': [
+                'https://images.unsplash.com/photo-1550684848-fac1c5b4e853?w=1200',
+                'https://images.unsplash.com/photo-1521193089938-2e3eb8954203?w=1200',
+                'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=1200'
+            ],
+            'fondos': [
+                'https://images.unsplash.com/photo-1544531696-2818b7728b30?w=1200',
+                'https://images.unsplash.com/photo-1505909182942-e2f09aee3e89?w=1200',
+                'https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?w=1200'
+            ],
+            'accesorios': [
+                'https://images.unsplash.com/photo-1564466021188-1e146189c41c?w=1200',
+                'https://images.unsplash.com/photo-1512790182412-b19e6d62bc39?w=1200',
+                'https://images.unsplash.com/photo-1502920917128-1aa500764cbd?w=1200'
+            ],
+            'kits': [
+                'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=1200',
+                'https://images.unsplash.com/photo-1554048612-bb101f1cf8f7?w=1200',
+                'https://images.unsplash.com/photo-1589156229687-496a31ad1d1f?w=1200'
+            ]
+        };
+
+        // Attach click listener to each product's image container
+        document.querySelectorAll('.product-item .relative.h-56').forEach((container) => {
+            container.classList.add('cursor-pointer');
+            
+            const hint = document.createElement('div');
+            hint.className = 'absolute inset-0 bg-shoot-bg/40 opacity-0 hover:opacity-100 transition-opacity flex items-center justify-center pointer-events-none z-10';
+            hint.innerHTML = '<i class="fas fa-search-plus text-shoot-text text-4xl drop-shadow-lg p-4 bg-shoot-card rounded-full shadow-xl"></i>';
+            container.appendChild(hint);
+
+            container.addEventListener('click', () => {
+                const productElement = container.closest('.product-item');
+                const category = productElement.getAttribute('data-category') || 'accesorios';
+                const name = productElement.getAttribute('data-name');
+                const price = productElement.getAttribute('data-price');
+                const desc = productElement.querySelector('p').textContent;
+                
+                const mainImgSrc = container.querySelector('img').src;
+                const highResMain = mainImgSrc.replace('w=400', 'w=1200');
+                
+                let extraPhotos = mockExtraPhotos[category] || mockExtraPhotos['accesorios'];
+                
+                // Prevent duplicate first image if it matched randomly
+                extraPhotos = extraPhotos.filter(src => !src.includes(mainImgSrc.split('?')[0]));
+                
+                currentGalleryImages = [highResMain, ...extraPhotos].slice(0, 4); // Max 4 photos
+                currentGalleryIndex = 0;
+                
+                openGallery({ name, price, category, desc, mainImgSrc: mainImgSrc.replace('w=400', 'w=100') });
+            });
+        });
+
+        galleryModal.addEventListener('click', (e) => {
+            if (e.target === galleryModal) {
+                closeGallery();
+            }
+        });
+
+        function openGallery(product) {
+            document.getElementById('modal-title').textContent = product.name;
+            document.getElementById('modal-price').textContent = `$${product.price}`;
+            document.getElementById('modal-category').textContent = product.category;
+            document.getElementById('modal-desc').textContent = product.desc;
+            
+            const cartBtn = document.getElementById('modal-add-cart');
+            cartBtn.onclick = () => {
+                addToCart(product.name, parseInt(product.price), product.mainImgSrc);
+                closeGallery();
+            };
+
+            updateGalleryImage();
+            renderThumbnails();
+            galleryModal.classList.remove('hidden');
+            galleryModal.classList.add('flex');
+            setTimeout(() => galleryModal.classList.remove('opacity-0'), 10);
+            document.body.style.overflow = 'hidden'; // Prevent scrolling
+        }
+
+        function closeGallery() {
+            galleryModal.classList.add('opacity-0');
+            setTimeout(() => {
+                galleryModal.classList.add('hidden');
+                galleryModal.classList.remove('flex');
+            }, 300);
+            document.body.style.overflow = '';
+        }
+
+        function updateGalleryImage() {
+            galleryImage.style.opacity = '0.3';
+            galleryImage.style.transform = 'scale(0.98)';
+            setTimeout(() => {
+                galleryImage.src = currentGalleryImages[currentGalleryIndex];
+                galleryImage.style.opacity = '1';
+                galleryImage.style.transform = 'scale(1)';
+                updateThumbnailsState();
+            }, 100);
+        }
+
+        function nextGalleryImage() {
+            currentGalleryIndex = (currentGalleryIndex + 1) % currentGalleryImages.length;
+            updateGalleryImage();
+        }
+
+        function prevGalleryImage() {
+            currentGalleryIndex = (currentGalleryIndex - 1 + currentGalleryImages.length) % currentGalleryImages.length;
+            updateGalleryImage();
+        }
+
+        function renderThumbnails() {
+            galleryThumbnails.innerHTML = currentGalleryImages.map((src, idx) => `
+                <img src="${src}" onclick="currentGalleryIndex = ${idx}; updateGalleryImage()" 
+                     class="w-24 h-24 object-cover rounded-lg cursor-pointer transition-all border-2 border-transparent hover:border-shoot-gold flex-shrink-0 thumbnail-img opacity-50 shadow-md">
+            `).join('');
+            updateThumbnailsState();
+        }
+
+        function updateThumbnailsState() {
+            const thumbs = document.querySelectorAll('.thumbnail-img');
+            thumbs.forEach((thumb, idx) => {
+                if (idx === currentGalleryIndex) {
+                    thumb.classList.add('border-shoot-gold', 'opacity-100');
+                    thumb.classList.remove('border-transparent', 'opacity-50');
+                } else {
+                    thumb.classList.remove('border-shoot-gold', 'opacity-100');
+                    thumb.classList.add('border-transparent', 'opacity-50');
+                }
+            });
+        }
+    </script>
+</body>
+</html>
+

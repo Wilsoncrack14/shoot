@@ -1,0 +1,902 @@
+�<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reservar | Shoot.com</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/theme.css">
+    <script src="js/theme.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        'shoot-bg': 'rgb(var(--bg-color-rgb) / <alpha-value>)',
+                        'shoot-card-bg': 'rgb(var(--card-color-rgb) / <alpha-value>)',
+                        'shoot-text': 'rgb(var(--text-color-rgb) / <alpha-value>)',
+                        'shoot-border': 'rgb(var(--border-color-rgb) / <alpha-value>)',
+                        'shoot-black': 'rgb(var(--bg-color-rgb) / <alpha-value>)',
+                        'shoot-card': 'rgb(var(--card-color-rgb) / <alpha-value>)',
+                        'shoot-gold': '#C9A96E',
+                        'shoot-gold-light': '#D4B87A',
+                    },
+                    fontFamily: {
+                        'display': ['Playfair Display', 'serif'],
+                        'body': ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            scroll-behavior: smooth;
+        }
+        
+        .nav-blur {
+            backdrop-filter: blur(10px);
+            background: rgba(var(--bg-color-rgb), 0.9);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #C9A96E 0%, #D4B87A 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #C9A96E 0%, #B8985E 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 30px rgba(201, 169, 110, 0.5);
+        }
+        
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .btn-outline {
+            border: 2px solid #C9A96E;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-outline:hover {
+            background: #C9A96E;
+            color: var(--bg-color);
+        }
+        
+        .cart-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #C9A96E;
+            color: var(--bg-color);
+            font-size: 10px;
+            font-weight: bold;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+        }
+        
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 500;
+        }
+        
+        .calendar-day:hover:not(.disabled):not(.selected) {
+            background: rgba(201, 169, 110, 0.2);
+        }
+        
+        .calendar-day.selected {
+            background: #C9A96E;
+            color: var(--bg-color);
+        }
+        
+        .calendar-day.disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+        
+        .calendar-day.today {
+            border: 2px solid #C9A96E;
+        }
+        
+        .time-slot {
+            transition: all 0.2s ease;
+        }
+        
+        .time-slot:hover:not(.disabled) {
+            background: rgba(201, 169, 110, 0.2);
+            border-color: #C9A96E;
+        }
+        
+        .time-slot.selected {
+            background: #C9A96E;
+            color: var(--bg-color);
+            border-color: #C9A96E;
+        }
+        
+        .time-slot.disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        
+        .service-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .service-card:hover {
+            border-color: #C9A96E;
+        }
+        
+        .service-card.selected {
+            border-color: #C9A96E;
+            background: rgba(201, 169, 110, 0.1);
+        }
+        
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.6s ease;
+        }
+        
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .step-indicator {
+            transition: all 0.3s ease;
+        }
+        
+        .step-indicator.active {
+            background: #C9A96E;
+            color: var(--bg-color);
+        }
+        
+        .step-indicator.completed {
+            background: #22c55e;
+            color: white;
+        }
+        
+        input, select, textarea {
+            background: var(--card-color);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            transition: all 0.3s ease;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #C9A96E;
+            box-shadow: 0 0 0 3px rgba(201, 169, 110, 0.1);
+        }
+        
+        .progress-bar {
+            height: 4px;
+            background: #333;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #C9A96E, #D4B87A);
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+<body class="bg-shoot-bg text-shoot-text font-body transition-colors duration-300">
+    <!-- Navbar -->
+    <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 nav-blur">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <a href="index.html" class="flex items-center space-x-2">
+                    <span class="text-2xl font-display font-bold gradient-text">Shoot.com</span>
+                </a>
+                
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="index.html" class="text-shoot-text/80 hover:text-shoot-gold transition-colors">Inicio</a>
+                    <a href="services.html" class="text-shoot-text/80 hover:text-shoot-gold transition-colors">Servicios</a>
+                    <a href="portfolio.html" class="text-shoot-text/80 hover:text-shoot-gold transition-colors">Portafolio</a>
+                    <a href="shop.html" class="text-shoot-text/80 hover:text-shoot-gold transition-colors">Tienda</a>
+                    <a href="booking.html" class="btn-primary px-6 py-2.5 rounded-full text-sm font-semibold">Reservar</a>
+                </div>
+                
+                <div class="flex items-center gap-4">
+                    <button id="theme-toggle" class="text-shoot-text/80 hover:text-shoot-gold transition-colors focus:outline-none">
+                        <i class="fas fa-moon text-xl"></i>
+                    </button>
+                    <a href="shop.html" class="relative text-shoot-text/80 hover:text-shoot-gold transition-colors">
+                        <i class="fas fa-shopping-cart text-xl"></i>
+                        <span id="cart-badge" class="cart-badge hidden">0</span>
+                    </a>
+                    
+                    <button id="mobile-menu-btn" class="md:hidden text-shoot-text">
+                        <i class="fas fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div id="mobile-menu" class="hidden md:hidden bg-shoot-bg/95 backdrop-blur-lg">
+            <div class="px-4 pt-2 pb-6 space-y-2">
+                <a href="index.html" class="block py-3 text-shoot-text/80 hover:text-shoot-gold border-b border-shoot-text/10">Inicio</a>
+                <a href="services.html" class="block py-3 text-shoot-text/80 hover:text-shoot-gold border-b border-shoot-text/10">Servicios</a>
+                <a href="portfolio.html" class="block py-3 text-shoot-text/80 hover:text-shoot-gold border-b border-shoot-text/10">Portafolio</a>
+                <a href="shop.html" class="block py-3 text-shoot-text/80 hover:text-shoot-gold border-b border-shoot-text/10">Tienda</a>
+                <a href="booking.html" class="block mt-4 btn-primary px-6 py-3 rounded-full text-center font-semibold">Reservar sesión</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <section class="pt-32 pb-8 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-5xl mx-auto">
+            <div class="text-center fade-in">
+                <span class="text-shoot-gold text-sm font-semibold tracking-wider uppercase">Reservas</span>
+                <h1 class="font-display text-4xl md:text-5xl font-bold mt-4 mb-6">Reserva tu sesión</h1>
+                <p class="text-shoot-text/60 max-w-2xl mx-auto">Completa los siguientes pasos para agendar tu sesión fotográfica</p>
+            </div>
+            
+            <!-- Progress Steps -->
+            <div class="mt-10 fade-in" style="animation-delay: 0.1s;">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center">
+                        <div id="step-1-indicator" class="step-indicator active w-10 h-10 rounded-full bg-shoot-gold text-shoot-black flex items-center justify-center font-bold">1</div>
+                        <span class="ml-3 hidden sm:block">Servicio</span>
+                    </div>
+                    <div class="flex-1 mx-4 progress-bar">
+                        <div id="progress-fill" class="progress-fill" style="width: 25%"></div>
+                    </div>
+                    <div class="flex items-center">
+                        <div id="step-2-indicator" class="step-indicator w-10 h-10 rounded-full bg-shoot-text/10 flex items-center justify-center font-bold">2</div>
+                        <span class="ml-3 hidden sm:block text-shoot-text/50">Fecha</span>
+                    </div>
+                    <div class="flex-1 mx-4 progress-bar">
+                        <div class="progress-fill" style="width: 0%"></div>
+                    </div>
+                    <div class="flex items-center">
+                        <div id="step-3-indicator" class="step-indicator w-10 h-10 rounded-full bg-shoot-text/10 flex items-center justify-center font-bold">3</div>
+                        <span class="ml-3 hidden sm:block text-shoot-text/50">Hora</span>
+                    </div>
+                    <div class="flex-1 mx-4 progress-bar">
+                        <div class="progress-fill" style="width: 0%"></div>
+                    </div>
+                    <div class="flex items-center">
+                        <div id="step-4-indicator" class="step-indicator w-10 h-10 rounded-full bg-shoot-text/10 flex items-center justify-center font-bold">4</div>
+                        <span class="ml-3 hidden sm:block text-shoot-text/50">Datos</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Booking Form -->
+    <section class="py-8 pb-24 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-5xl mx-auto">
+            <form id="booking-form" onsubmit="return false;">
+                
+                <!-- Step 1: Select Service -->
+                <div id="step-1" class="fade-in visible">
+                    <h2 class="font-display text-2xl font-bold mb-6">Selecciona un servicio</h2>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="service-card bg-shoot-card border-2 border-transparent rounded-2xl p-5" data-service="retratos" data-price="299" onclick="selectService(this)">
+                            <div class="flex items-start gap-4">
+                                <div class="w-12 h-12 rounded-xl bg-shoot-gold flex items-center justify-center flex-shrink-0">
+                                    <i class="fas fa-user text-shoot-black text-xl"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <h3 class="font-semibold text-lg">Retratos Profesionales</h3>
+                                    <p class="text-shoot-text/60 text-sm mt-1">1 hora ⬢ 10 fotos editadas</p>
+                                    <span class="text-shoot-gold text-xl font-bold mt-2 block">$299</span>
+                                </div>
+                                <div class="service-check w-6 h-6 rounded-full border-2 border-shoot-text/20 flex items-center justify-center">
+                                    <i class="fas fa-check text-xs opacity-0"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="service-card bg-shoot-card border-2 border-transparent rounded-2xl p-5" data-service="pareja" data-price="449" onclick="selectService(this)">
+                            <div class="flex items-start gap-4">
+                                <div class="w-12 h-12 rounded-xl bg-shoot-gold flex items-center justify-center flex-shrink-0">
+                                    <i class="fas fa-heart text-shoot-black text-xl"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <h3 class="font-semibold text-lg">Sesión de Pareja</h3>
+                                    <p class="text-shoot-text/60 text-sm mt-1">1.5 horas ⬢ 15 fotos editadas</p>
+                                    <span class="text-shoot-gold text-xl font-bold mt-2 block">$449</span>
+                                </div>
+                                <div class="service-check w-6 h-6 rounded-full border-2 border-shoot-text/20 flex items-center justify-center">
+                                    <i class="fas fa-check text-xs opacity-0"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="service-card bg-shoot-card border-2 border-transparent rounded-2xl p-5" data-service="bodas" data-price="1499" onclick="selectService(this)">
+                            <div class="flex items-start gap-4">
+                                <div class="w-12 h-12 rounded-xl bg-shoot-gold flex items-center justify-center flex-shrink-0">
+                                    <i class="fas fa-ring text-shoot-black text-xl"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <h3 class="font-semibold text-lg">Bodas</h3>
+                                    <p class="text-shoot-text/60 text-sm mt-1">8 horas ⬢ 200+ fotos ⬢ 2 fotógrafos</p>
+                                    <span class="text-shoot-gold text-xl font-bold mt-2 block">$1,499</span>
+                                </div>
+                                <div class="service-check w-6 h-6 rounded-full border-2 border-shoot-text/20 flex items-center justify-center">
+                                    <i class="fas fa-check text-xs opacity-0"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="service-card bg-shoot-card border-2 border-transparent rounded-2xl p-5" data-service="familia" data-price="499" onclick="selectService(this)">
+                            <div class="flex items-start gap-4">
+                                <div class="w-12 h-12 rounded-xl bg-shoot-gold flex items-center justify-center flex-shrink-0">
+                                    <i class="fas fa-users text-shoot-black text-xl"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <h3 class="font-semibold text-lg">Sesión Familiar</h3>
+                                    <p class="text-shoot-text/60 text-sm mt-1">1.5 horas ⬢ 20 fotos editadas</p>
+                                    <span class="text-shoot-gold text-xl font-bold mt-2 block">$499</span>
+                                </div>
+                                <div class="service-check w-6 h-6 rounded-full border-2 border-shoot-text/20 flex items-center justify-center">
+                                    <i class="fas fa-check text-xs opacity-0"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="service-card bg-shoot-card border-2 border-transparent rounded-2xl p-5" data-service="producto" data-price="599" onclick="selectService(this)">
+                            <div class="flex items-start gap-4">
+                                <div class="w-12 h-12 rounded-xl bg-shoot-gold flex items-center justify-center flex-shrink-0">
+                                    <i class="fas fa-camera text-shoot-black text-xl"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <h3 class="font-semibold text-lg">Fotografía de Producto</h3>
+                                    <p class="text-shoot-text/60 text-sm mt-1">20 productos ⬢ 2 ángulos c/u</p>
+                                    <span class="text-shoot-gold text-xl font-bold mt-2 block">$599</span>
+                                </div>
+                                <div class="service-check w-6 h-6 rounded-full border-2 border-shoot-text/20 flex items-center justify-center">
+                                    <i class="fas fa-check text-xs opacity-0"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="service-card bg-shoot-card border-2 border-transparent rounded-2xl p-5" data-service="moda" data-price="899" onclick="selectService(this)">
+                            <div class="flex items-start gap-4">
+                                <div class="w-12 h-12 rounded-xl bg-shoot-gold flex items-center justify-center flex-shrink-0">
+                                    <i class="fas fa-tshirt text-shoot-black text-xl"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <h3 class="font-semibold text-lg">Moda y Editorial</h3>
+                                    <p class="text-shoot-text/60 text-sm mt-1">3 horas ⬢ 30 fotos editadas</p>
+                                    <span class="text-shoot-gold text-xl font-bold mt-2 block">$899</span>
+                                </div>
+                                <div class="service-check w-6 h-6 rounded-full border-2 border-shoot-text/20 flex items-center justify-center">
+                                    <i class="fas fa-check text-xs opacity-0"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-8 flex justify-end">
+                        <button id="btn-step-1" onclick="nextStep(1)" class="btn-primary px-8 py-3 rounded-full font-semibold" disabled>
+                            Continuar
+                            <i class="fas fa-arrow-right ml-2"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 2: Select Date -->
+                <div id="step-2" class="hidden fade-in">
+                    <h2 class="font-display text-2xl font-bold mb-6">Selecciona una fecha</h2>
+                    
+                    <div class="bg-shoot-card rounded-2xl p-6">
+                        <div class="flex items-center justify-between mb-6">
+                            <button onclick="changeMonth(-1)" class="w-10 h-10 rounded-full bg-shoot-text/10 hover:bg-shoot-gold hover:text-shoot-black transition-all">
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+                            <span id="current-month" class="text-xl font-semibold">Marzo 2026</span>
+                            <button onclick="changeMonth(1)" class="w-10 h-10 rounded-full bg-shoot-text/10 hover:bg-shoot-gold hover:text-shoot-black transition-all">
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+
+                        <div class="calendar-grid mb-2">
+                            <div class="text-center text-shoot-text/50 text-sm py-2">Dom</div>
+                            <div class="text-center text-shoot-text/50 text-sm py-2">Lun</div>
+                            <div class="text-center text-shoot-text/50 text-sm py-2">Mar</div>
+                            <div class="text-center text-shoot-text/50 text-sm py-2">Mié</div>
+                            <div class="text-center text-shoot-text/50 text-sm py-2">Jue</div>
+                            <div class="text-center text-shoot-text/50 text-sm py-2">Vie</div>
+                            <div class="text-center text-shoot-text/50 text-sm py-2">Sáb</div>
+                        </div>
+
+                        <div id="calendar-days" class="calendar-grid">
+                            <!-- Days will be generated by JavaScript -->
+                        </div>
+                    </div>
+
+                    <div class="mt-8 flex justify-between">
+                        <button onclick="prevStep(2)" class="btn-outline px-8 py-3 rounded-full font-semibold">
+                            <i class="fas fa-arrow-left mr-2"></i>
+                            Atrás
+                        </button>
+                        <button id="btn-step-2" onclick="nextStep(2)" class="btn-primary px-8 py-3 rounded-full font-semibold" disabled>
+                            Continuar
+                            <i class="fas fa-arrow-right ml-2"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 3: Select Time -->
+                <div id="step-3" class="hidden fade-in">
+                    <h2 class="font-display text-2xl font-bold mb-6">Selecciona una hora</h2>
+                    
+                    <p id="selected-date-display" class="text-shoot-text/60 mb-6">Fecha seleccionada: <span class="text-shoot-gold font-semibold"></span></p>
+                    
+                    <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3" id="time-slots">
+                        <!-- Time slots will be generated by JavaScript -->
+                    </div>
+
+                    <div class="mt-8 flex justify-between">
+                        <button onclick="prevStep(3)" class="btn-outline px-8 py-3 rounded-full font-semibold">
+                            <i class="fas fa-arrow-left mr-2"></i>
+                            Atrás
+                        </button>
+                        <button id="btn-step-3" onclick="nextStep(3)" class="btn-primary px-8 py-3 rounded-full font-semibold" disabled>
+                            Continuar
+                            <i class="fas fa-arrow-right ml-2"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 4: Contact Details -->
+                <div id="step-4" class="hidden fade-in">
+                    <h2 class="font-display text-2xl font-bold mb-6">Completa tus datos</h2>
+                    
+                    <div class="bg-shoot-card rounded-2xl p-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Nombre completo *</label>
+                                <input type="text" id="booking-name" class="w-full px-4 py-3 rounded-xl" placeholder="Tu nombre" required>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Correo electrónico *</label>
+                                <input type="email" id="booking-email" class="w-full px-4 py-3 rounded-xl" placeholder="tu@email.com" required>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Teléfono *</label>
+                                <input type="tel" id="booking-phone" class="w-full px-4 py-3 rounded-xl" placeholder="+1 234 567 890" required>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Instagram (opcional)</label>
+                                <input type="text" id="booking-instagram" class="w-full px-4 py-3 rounded-xl" placeholder="@tuusuario">
+                            </div>
+                        </div>
+
+                        <div class="mt-6">
+                            <label class="block text-sm font-medium mb-2">Notas adicionales</label>
+                            <textarea id="booking-notes" rows="4" class="w-full px-4 py-3 rounded-xl" placeholder="Cuéntanos sobre tu sesión, preferencias o preguntas..."></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Summary -->
+                    <div class="mt-6 bg-shoot-card/50 rounded-2xl p-6 border border-shoot-gold/30">
+                        <h3 class="font-semibold mb-4 flex items-center gap-2">
+                            <i class="fas fa-receipt text-shoot-gold"></i>
+                            Resumen de la reserva
+                        </h3>
+                        <div id="booking-summary" class="space-y-2 text-sm">
+                            <!-- Summary will be generated by JavaScript -->
+                        </div>
+                    </div>
+
+                    <div class="mt-8 flex justify-between">
+                        <button onclick="prevStep(4)" class="btn-outline px-8 py-3 rounded-full font-semibold">
+                            <i class="fas fa-arrow-left mr-2"></i>
+                            Atrás
+                        </button>
+                        <button id="btn-step-4" onclick="submitBooking()" class="btn-primary px-8 py-3 rounded-full font-semibold">
+                            Confirmar reserva
+                            <i class="fas fa-check ml-2"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Success Message -->
+                <div id="step-success" class="hidden fade-in text-center py-12">
+                    <div class="w-24 h-24 rounded-full bg-green-500/20 flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-check text-4xl text-green-500"></i>
+                    </div>
+                    
+                    <h2 class="font-display text-3xl font-bold mb-4">¡Reserva confirmada!</h2>
+                    <p class="text-shoot-text/60 mb-8 max-w-md mx-auto">Te hemos enviado un correo de confirmación con los detalles de tu sesión. Nos pondremos en contacto contigo pronto.</p>
+                    
+                    <a href="index.html" class="btn-primary px-8 py-3 rounded-full inline-flex items-center gap-2">
+                        <i class="fas fa-home"></i>
+                        Volver al inicio
+                    </a>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-shoot-card/50 border-t border-shoot-text/10 py-16 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-12">
+                <div>
+                    <span class="text-3xl font-display font-bold gradient-text block mb-4">Shoot.com</span>
+                    <p class="text-shoot-text/60 mb-6">Estudio fotográfico premium dedicado a capturar momentos inolvidables.</p>
+                    <div class="flex gap-4">
+                        <a href="#" class="w-10 h-10 rounded-full bg-shoot-text/10 flex items-center justify-center text-shoot-text/70 hover:bg-shoot-gold hover:text-shoot-black transition-all">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-shoot-text/10 flex items-center justify-center text-shoot-text/70 hover:bg-shoot-gold hover:text-shoot-black transition-all">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-shoot-text/10 flex items-center justify-center text-shoot-text/70 hover:bg-shoot-gold hover:text-shoot-black transition-all">
+                            <i class="fab fa-pinterest"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold text-lg mb-4">Enlaces rápidos</h4>
+                    <ul class="space-y-3">
+                        <li><a href="index.html" class="text-shoot-text/60 hover:text-shoot-gold transition-colors">Inicio</a></li>
+                        <li><a href="services.html" class="text-shoot-text/60 hover:text-shoot-gold transition-colors">Servicios</a></li>
+                        <li><a href="portfolio.html" class="text-shoot-text/60 hover:text-shoot-gold transition-colors">Portafolio</a></li>
+                        <li><a href="shop.html" class="text-shoot-text/60 hover:text-shoot-gold transition-colors">Tienda</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold text-lg mb-4">Servicios</h4>
+                    <ul class="space-y-3">
+                        <li><a href="#" class="text-shoot-text/60 hover:text-shoot-gold transition-colors">Retratos</a></li>
+                        <li><a href="#" class="text-shoot-text/60 hover:text-shoot-gold transition-colors">Bodas</a></li>
+                        <li><a href="#" class="text-shoot-text/60 hover:text-shoot-gold transition-colors">Eventos</a></li>
+                        <li><a href="#" class="text-shoot-text/60 hover:text-shoot-gold transition-colors">Fotografía comercial</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold text-lg mb-4">Contacto</h4>
+                    <ul class="space-y-3">
+                        <li class="flex items-center gap-3 text-shoot-text/60">
+                            <i class="fas fa-map-marker-alt text-shoot-gold"></i>
+                            Av. Principal 123, Ciudad
+                        </li>
+                        <li class="flex items-center gap-3 text-shoot-text/60">
+                            <i class="fas fa-phone text-shoot-gold"></i>
+                            +1 234 567 890
+                        </li>
+                        <li class="flex items-center gap-3 text-shoot-text/60">
+                            <i class="fas fa-envelope text-shoot-gold"></i>
+                            info@shoot.com
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-shoot-text/10 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+                <p class="text-shoot-text/40 text-sm">© 2026 Shoot.com. Todos los derechos reservados.</p>
+                <div class="flex gap-6 text-sm">
+                    <a href="#" class="text-shoot-text/40 hover:text-shoot-gold transition-colors">Política de privacidad</a>
+                    <a href="#" class="text-shoot-text/40 hover:text-shoot-gold transition-colors">Términos de servicio</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Booking state
+        let bookingData = {
+            service: null,
+            serviceName: '',
+            price: 0,
+            date: null,
+            time: null
+        };
+
+        let currentStep = 1;
+        let currentDate = new Date();
+        let selectedDate = null;
+
+        // Calendar configuration
+        const monthNames = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+        const dayNames = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+
+        // Time slots
+        const timeSlots = [
+            '09:00', '09:30', '10:00', '10:30', '11:00', '11:30',
+            '12:00', '12:30', '13:00', '13:30', '14:00', '14:30',
+            '15:00', '15:30', '16:00', '16:30', '17:00', '17:30',
+            '18:00', '18:30'
+        ];
+
+        // Service selection
+        function selectService(element) {
+            document.querySelectorAll('.service-card').forEach(card => {
+                card.classList.remove('selected');
+                card.querySelector('.service-check').classList.remove('bg-shoot-gold', 'border-shoot-gold');
+                card.querySelector('.service-check i').classList.add('opacity-0');
+            });
+
+            element.classList.add('selected');
+            element.querySelector('.service-check').classList.add('bg-shoot-gold', 'border-shoot-gold');
+            element.querySelector('.service-check i').classList.remove('opacity-0');
+
+            bookingData.service = element.dataset.service;
+            bookingData.serviceName = element.querySelector('h3').textContent;
+            bookingData.price = parseInt(element.dataset.price);
+
+            document.getElementById('btn-step-1').disabled = false;
+        }
+
+        // Step navigation
+        function nextStep(step) {
+            document.getElementById(`step-${step}`).classList.add('hidden');
+            document.getElementById(`step-${step + 1}`).classList.remove('hidden');
+            document.getElementById(`step-${step + 1}`).classList.add('visible');
+
+            // Update indicators
+            document.getElementById(`step-${step}-indicator`).classList.remove('active');
+            document.getElementById(`step-${step}-indicator`).classList.add('completed');
+            document.getElementById(`step-${step}-indicator`).innerHTML = '<i class="fas fa-check"></i>';
+            
+            document.getElementById(`step-${step + 1}-indicator`).classList.add('active');
+
+            // Update progress
+            document.getElementById('progress-fill').style.width = `${(step + 1) * 25}%`;
+
+            currentStep = step + 1;
+
+            if (step === 2 && selectedDate) {
+                updateTimeSlots();
+            }
+
+            if (step === 3) {
+                updateBookingSummary();
+            }
+        }
+
+        function prevStep(step) {
+            document.getElementById(`step-${step}`).classList.add('hidden');
+            document.getElementById(`step-${step - 1}`).classList.remove('hidden');
+
+            // Update indicators
+            document.getElementById(`step-${step}-indicator`).classList.remove('active');
+            document.getElementById(`step-${step - 1}-indicator`).classList.remove('completed');
+            document.getElementById(`step-${step - 1}-indicator`).classList.add('active');
+            document.getElementById(`step-${step - 1}-indicator`).innerHTML = (step - 1).toString();
+
+            // Update progress
+            document.getElementById('progress-fill').style.width = `${(step - 1) * 25}%`;
+
+            currentStep = step - 1;
+        }
+
+        // Calendar functions
+        function renderCalendar() {
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+            
+            document.getElementById('current-month').textContent = `${monthNames[month]} ${year}`;
+            
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const today = new Date();
+            
+            const calendarDays = document.getElementById('calendar-days');
+            calendarDays.innerHTML = '';
+            
+            // Empty cells
+            for (let i = 0; i < firstDay; i++) {
+                const emptyCell = document.createElement('div');
+                calendarDays.appendChild(emptyCell);
+            }
+            
+            // Days
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dayCell = document.createElement('div');
+                dayCell.className = 'calendar-day';
+                dayCell.textContent = day;
+                
+                const date = new Date(year, month, day);
+                const isToday = date.toDateString() === today.toDateString();
+                const isPast = date < new Date(today.setHours(0, 0, 0, 0));
+                const isSelected = selectedDate && date.toDateString() === selectedDate.toDateString();
+                
+                if (isToday) dayCell.classList.add('today');
+                if (isPast) dayCell.classList.add('disabled');
+                if (isSelected) dayCell.classList.add('selected');
+                
+                if (!isPast) {
+                    dayCell.onclick = () => selectDate(date, dayCell);
+                }
+                
+                calendarDays.appendChild(dayCell);
+            }
+        }
+
+        function changeMonth(delta) {
+            currentDate.setMonth(currentDate.getMonth() + delta);
+            renderCalendar();
+        }
+
+        function selectDate(date, element) {
+            selectedDate = date;
+            bookingData.date = date;
+            
+            document.querySelectorAll('.calendar-day').forEach(day => {
+                day.classList.remove('selected');
+            });
+            element.classList.add('selected');
+            
+            document.getElementById('btn-step-2').disabled = false;
+        }
+
+        // Time slots
+        function updateTimeSlots() {
+            const container = document.getElementById('time-slots');
+            const dateDisplay = document.getElementById('selected-date-display');
+            
+            dateDisplay.innerHTML = `Fecha seleccionada: <span class="text-shoot-gold font-semibold">${selectedDate.toLocaleDateString('es-ES', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}\u003c/span>`;
+            
+            container.innerHTML = '';
+            
+            timeSlots.forEach(time => {
+                const slot = document.createElement('button');
+                slot.className = 'time-slot py-3 px-4 border border-shoot-text/20 rounded-xl text-sm font-medium';
+                slot.textContent = time;
+                
+                // Randomly disable some slots for demo
+                if (Math.random() < 0.3) {
+                    slot.classList.add('disabled');
+                    slot.disabled = true;
+                } else {
+                    slot.onclick = () => selectTime(time, slot);
+                }
+                
+                container.appendChild(slot);
+            });
+        }
+
+        function selectTime(time, element) {
+            bookingData.time = time;
+            
+            document.querySelectorAll('.time-slot').forEach(slot => {
+                slot.classList.remove('selected');
+            });
+            element.classList.add('selected');
+            
+            document.getElementById('btn-step-3').disabled = false;
+        }
+
+        // Booking summary
+        function updateBookingSummary() {
+            const summary = document.getElementById('booking-summary');
+            summary.innerHTML = `
+                <div class="flex justify-between">
+                    <span class="text-shoot-text/60">Servicio:</span>
+                    <span class="font-medium">${bookingData.serviceName}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-shoot-text/60">Fecha:</span>
+                    <span class="font-medium">${selectedDate.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-shoot-text/60">Hora:</span>
+                    <span class="font-medium">${bookingData.time}</span>
+                </div>
+                <div class="border-t border-shoot-text/10 pt-2 mt-2">
+                    <div class="flex justify-between text-lg font-bold">
+                        <span class="text-shoot-gold">Total:</span>
+                        <span class="text-shoot-gold">$${bookingData.price}</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Submit booking
+        function submitBooking() {
+            const name = document.getElementById('booking-name').value;
+            const email = document.getElementById('booking-email').value;
+            const phone = document.getElementById('booking-phone').value;
+            
+            if (!name || !email || !phone) {
+                alert('Por favor completa todos los campos obligatorios');
+                return;
+            }
+            
+            // Simulate submission
+            document.getElementById('step-4').classList.add('hidden');
+            document.getElementById('step-success').classList.remove('hidden');
+            document.getElementById('step-success').classList.add('visible');
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            renderCalendar();
+            
+            // Check URL params for pre-selected service
+            const urlParams = new URLSearchParams(window.location.search);
+            const service = urlParams.get('service');
+            if (service) {
+                const serviceCard = document.querySelector(`[data-service="${service}"]`);
+                if (serviceCard) {
+                    selectService(serviceCard);
+                }
+            }
+        });
+
+        // Mobile menu
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // Cart functionality
+        let cart = JSON.parse(localStorage.getItem('shootCart')) || [];
+        
+        function updateCartBadge() {
+            const badge = document.getElementById('cart-badge');
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            if (totalItems > 0) {
+                badge.textContent = totalItems;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        updateCartBadge();
+
+        // Fade animation
+        const fadeElements = document.querySelectorAll('.fade-in');
+        const fadeObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        fadeElements.forEach(el => fadeObserver.observe(el));
+    </script>
+</body>
+</html>
+
